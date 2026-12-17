@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopwatch</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f172a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;padding:16px}
+  .sw{width:100%;max-width:420px;text-align:center}
+  .time{font-size:clamp(46px,13vw,72px);font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:22px}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  button{border:0;padding:13px 22px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;transition:.15s}
+  .start{background:#22c55e;color:#052e16}
+  .start.started{background:#f59e0b;color:#451a03}
+  .lap{background:#334155;color:#fff}
+  .reset{background:#ef4444;color:#fff}
+  button:active{transform:scale(.96)}
+  ul{list-style:none;padding:0;margin:26px 0 0;text-align:left;max-height:220px;overflow:auto}
+  li{display:flex;justify-content:space-between;padding:9px 12px;background:#1e293b;border-radius:10px;margin-bottom:8px;font-variant-numeric:tabular-nums;color:#cbd5e1}
+</style>
+</head>
+<body>
+<div class="sw">
+  <div class="time" id="display">00:00.00</div>
+  <div class="btns">
+    <button class="start" id="start">Start</button>
+    <button class="lap" id="lap">Lap</button>
+    <button class="reset" id="reset">Reset</button>
+  </div>
+  <ul id="laps"></ul>
+</div>
+<script>
+var elapsed = 0, startAt = 0, timer = null, lapCount = 0;
+var display = document.getElementById('display');
+var startBtn = document.getElementById('start');
+function fmt(ms){
+  var m = Math.floor(ms / 60000);
+  var s = Math.floor(ms % 60000 / 1000);
+  var cs = Math.floor(ms % 1000 / 10);
+  return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s) + '.' + (cs < 10 ? '0' + cs : cs);
+}
+function draw(){ display.textContent = fmt(elapsed + (timer ? Date.now() - startAt : 0)); }
+function toggle(){
+  if(timer){ elapsed += Date.now() - startAt; clearInterval(timer); timer = null; startBtn.textContent = 'Start'; startBtn.classList.remove('started'); }
+  else { startAt = Date.now(); timer = setInterval(draw, 10); startBtn.textContent = 'Pause'; startBtn.classList.add('started'); }
+  draw();
+}
+startBtn.onclick = toggle;
+document.getElementById('reset').onclick = function(){
+  elapsed = 0; lapCount = 0;
+  if(timer){ clearInterval(timer); timer = null; }
+  startBtn.textContent = 'Start'; startBtn.classList.remove('started');
+  document.getElementById('laps').innerHTML = '';
+  draw();
+};
+document.getElementById('lap').onclick = function(){
+  if(!timer) return;
+  lapCount++;
+  var li = document.createElement('li');
+  li.innerHTML = '<span>Lap ' + lapCount + '</span><span>' + fmt(elapsed + Date.now() - startAt) + '</span>';
+  document.getElementById('laps').prepend(li);
+};
+draw();
+</script>
+</body>
+</html>
